@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('Manage courses','અભ્યાસક્રમો સંભાળો') }} | Student Help Hub{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><a href="{{ url_for('area_content',kind='college',id=college.id) }}">← {{ college.name }}</a><h1>{{ t('Manage courses','અભ્યાસક્રમો સંભાળો') }}</h1><p>{{ t('Record fees and entry details from the current official course source.','હાલના સત્તાવાર અભ્યાસક્રમ સ્ત્રોતમાંથી ફી અને પ્રવેશની વિગતો નોંધો.') }}</p></div></section>
+<section class="wrap section area-page">
+{% for course in courses + [none] %}
+  <details class="detail-card" {% if not course %}open{% endif %}><summary>{{ course.name if course else t('Add a course','અભ્યાસક્રમ ઉમેરો') }}</summary>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="course_id" value="{{ course.id if course else '' }}">
+  {% set labels={'name':t('Course name','અભ્યાસક્રમનું નામ'),'eligibility':t('Eligibility','પાત્રતા'),'duration':t('Duration','સમયગાળો'),'intake':t('Published intake','જાહેર કરેલી બેઠકો'),'fee':t('Fee','ફી'),'fee_period':t('Fee period','ફીનો સમયગાળો'),'academic_year':t('Academic year','શૈક્ષણિક વર્ષ'),'course_source':t('Official source URL','સત્તાવાર સ્ત્રોત URL')} %}
+  {% for field in fields %}<label for="{{ field }}-{{ loop.index }}-{{ course.id if course else 'new' }}">{{ labels[field] }}</label><input id="{{ field }}-{{ loop.index }}-{{ course.id if course else 'new' }}" name="{{ field }}" value="{{ course[field] if course and course[field] else '' }}" {% if field=='name' %}required{% endif %}>{% endfor %}
+  <button class="btn primary" name="action" value="save">{{ t('Save course','અભ્યાસક્રમ સાચવો') }}</button>
+  {% if course %}<button class="btn outline" name="action" value="remove">{{ t('Remove course','અભ્યાસક્રમ દૂર કરો') }}</button>{% endif %}</form></details>
+{% endfor %}
+</section>
+{% endblock %}

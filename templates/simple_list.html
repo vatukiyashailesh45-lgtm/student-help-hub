@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Student Help Hub{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a> / {{ title }}</div><span class="eyebrow">BHAVNAGAR STUDENT GUIDE</span><h1>{{ title }}</h1><p>Use the linked official page to check the latest details before you apply or visit.</p></div></section>
+<section class="wrap section">
+  <div class="listing-grid">
+  {% for item in items %}
+    {% set cols=item.keys() %}
+    <article class="listing-card">
+      <span class="pill">{{ item['category'] if 'category' in cols else item['subject'] if 'subject' in cols else 'Local listing' }}</span>
+      <h2>{{ item['name'] if 'name' in cols else item['title'] if 'title' in cols else 'Listing' }}</h2>
+      {% if 'subjects' in cols %}<p><strong>Subjects:</strong> {{ item['subjects'] or 'Ask the tutor' }}</p>{% endif %}
+      {% if 'mode' in cols %}<p><strong>Learning mode:</strong> {{ item['mode'] or 'Ask the provider' }}</p>{% endif %}
+      {% if 'area' in cols %}<p><strong>Area:</strong> {{ item['area'] or 'Not provided' }}</p>{% endif %}
+      {% if 'fees' in cols %}<p><strong>Fees:</strong> {{ item['fees'] or 'Ask the provider' }}</p>{% endif %}
+      {% if 'subject' in cols %}<p><strong>Topic:</strong> {{ item['subject'] }}</p>{% endif %}
+      {% if 'course' in cols %}<p><strong>For:</strong> {{ item['course'] }}</p>{% endif %}
+      {% if 'semester' in cols %}<p><strong>Format:</strong> {{ item['semester'] }}</p>{% endif %}
+      {% if 'details' in cols and item['details'] %}<p>{{ item['details'] }}</p>{% endif %}
+      {% if 'address' in cols %}<p><strong>Address:</strong> {{ item['address'] or 'Not provided' }}</p>{% endif %}
+      {% if 'phone' in cols and item['phone'] and item['phone']!='Not provided' %}<p><strong>Phone:</strong> <a href="tel:{{ item['phone'] }}">{{ item['phone'] }}</a></p>{% endif %}
+      {% if 'contact' in cols and item['contact'] %}<p><strong>Contact:</strong> {{ item['contact'] }}</p>{% endif %}
+      {% if 'website' in cols and item['website'] %}<a href="{{ item['website'] }}" target="_blank" rel="noopener">Official website ↗</a>
+      {% elif 'url' in cols and item['url'] %}<a href="{{ item['url'] }}" target="_blank" rel="noopener">Open resource ↗</a>
+      {% elif 'source' in cols and item['source'] %}<a href="{{ item['source'] }}" target="_blank" rel="noopener">Check source ↗</a>{% endif %}
+    </article>
+  {% else %}
+    <div class="empty"><h2>Nothing verified to list yet</h2><p>{{ empty }}</p>{% if title == 'Tutors' %}<p>For free online study materials, visit the <a href="{{ url_for('resources') }}">Study resources tab</a>. You can suggest a tutor listing and it will be reviewed before publication.</p>{% endif %}<a class="btn outline" href="{{ url_for('report') }}">Suggest information</a></div>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}

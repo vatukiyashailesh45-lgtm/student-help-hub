@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Invite a student | Student Help Hub{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><span class="eyebrow">STUDENT COMMUNITY</span><h1>Invite a student</h1><p>Share a simple starting point for student life around Bhavnagar.</p></div></section>
+<section class="wrap section referral-layout">
+  <article class="detail-card"><h2>Your invite code</h2><p><strong>{{ code }}</strong></p><label for="share-link">Share this registration link</label><input id="share-link" value="{{ share_url }}" readonly onclick="this.select()"><p class="small">New registrations using this link are recorded below. Sharing the link does not send a message for you.</p><p><strong>Reward details:</strong> {% if reward.referral_reward_type and reward.referral_reward_value %}{{ reward.referral_reward_type }} — {{ reward.referral_reward_value }}. Eligibility is reviewed by an administrator.{% else %}No reward is currently configured. This page tracks invitations only; no cash, discount or gift is promised.{% endif %}</p></article>
+  <article class="detail-card"><h2>Invitations using your code</h2>{% for r in records %}<div class="saved-item"><span>{{ r['referred_name'] }} · joined {{ r['created_at'][:10] }}</span><strong class="pill">{{ r['status']|replace('_',' ')|title }}</strong></div>{% else %}<p>No registrations are linked to your code yet. When someone registers through it, their name and status will appear here.</p>{% endfor %}</article>
+  <article class="detail-card"><h2>How tracking works</h2><ol><li>Share your invite link with a student.</li><li>If they register through it, the invitation is recorded as pending.</li><li>An administrator may update its status after checking the published programme rules.</li></ol><p>Your invitation list is visible to you and administrators. The programme does not make automatic reward approvals.</p></article>
+</section>{% endblock %}

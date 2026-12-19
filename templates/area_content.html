@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('Manage area content','વિસ્તારની માહિતી સંભાળો') }} | Student Help Hub{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="{{ url_for('admin') }}">Admin</a> / {{ t('Area content','વિસ્તારની માહિતી') }}</div><h1>{{ t('Manage area content','વિસ્તારની માહિતી સંભાળો') }}</h1><p>{{ t('Add, update or deactivate places and transport records. Record a source when marking information checked.','સ્થળો અને પરિવહનની નોંધ ઉમેરો, બદલો અથવા બંધ કરો. માહિતી ચકાસેલી હોય ત્યારે સ્ત્રોત નોંધો.') }}</p></div></section>
+<section class="wrap section area-admin">
+  <nav class="area-links">{% for key,en,gu in [('area','Areas','વિસ્તારો'),('college','Colleges','કોલેજો'),('hostel','Hostels / PGs','હોસ્ટેલ / પીજી'),('transport','Transport','પરિવહન'),('service','Services','સેવાઓ')] %}<a class="area-chip {{ 'selected' if kind==key }}" href="{{ url_for('area_content',kind=key) }}">{{ t(en,gu) }}</a>{% endfor %}</nav>
+  <div class="area-admin-layout"><aside class="detail-card"><h2>{{ t('Records','નોંધો') }}</h2><a class="btn outline" href="{{ url_for('area_content',kind=kind) }}">{{ t('Add new','નવું ઉમેરો') }}</a><ul class="area-record-list">{% for entry in items %}<li><a href="{{ url_for('area_content',kind=kind,id=entry.id) }}">{{ entry.name if kind!='transport' else entry.provider }}</a> <span class="small muted">{{ entry.status }}</span></li>{% endfor %}</ul></aside>
+  <div class="detail-card"><h2>{{ t('Edit record','નોંધ બદલો') if item else t('Add record','નોંધ ઉમેરો') }}</h2>
+  {% if item and kind=='college' %}<p><a class="text-link" href="{{ url_for('area_courses',college_id=item.id) }}">{{ t('Manage courses and fees','અભ્યાસક્રમ અને ફી સંભાળો') }} ↗</a></p>{% endif %}
+  <form method="post" action="{{ url_for('area_content',kind=kind,id=item.id) if item else url_for('area_content',kind=kind) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for field in fields %}<label for="field-{{ field }}">{{ field|replace('_',' ')|title }}</label>{% if field in ['description','notes','details','facilities','admission','rules','stops'] %}<textarea id="field-{{ field }}" name="{{ field }}" rows="3">{{ request.form.get(field,item[field] if item else '') or '' }}</textarea>{% else %}<input id="field-{{ field }}" name="{{ field }}" value="{{ request.form.get(field,item[field] if item else '') or '' }}">{% endif %}{% endfor %}
+    <h3>{{ t('Map location','નકશામાં સ્થાન') }}</h3><p class="small muted">{{ t('Optional. Enter coordinates from a reliable source. Specify if the point represents a campus, stop or exact entrance.','વૈકલ્પિક. વિશ્વસનીય સ્ત્રોતના સ્થાનાંક આપો. કેમ્પસ, સ્ટોપ કે પ્રવેશદ્વાર તે જણાવો.') }}</p>
+    {% for field,en,gu in [('latitude','Latitude','અક્ષાંશ'),('longitude','Longitude','રેખાંશ'),('coordinate_source','Coordinate source URL','સ્થાનાંકનો સ્ત્રોત URL'),('precision_note','Location description','સ્થાનનું વર્ણન')] %}<label for="{{ field }}">{{ t(en,gu) }}</label><input id="{{ field }}" name="{{ field }}" value="{{ request.form.get(field,point['source' if field=='coordinate_source' else field] if point else '') or '' }}">{% endfor %}
+    <label class="area-check"><input type="checkbox" name="verified" value="yes" {% if item and item.verified_at %}checked{% endif %}> {{ t('I checked this information against the source','મેં સ્ત્રોત સાથે આ માહિતી ચકાસી છે') }}</label>
+    <button class="btn primary" name="action" value="save">{{ t('Save record','નોંધ સાચવો') }}</button>
+    {% if item %}<button class="btn outline" name="action" value="deactivate">{{ t('Deactivate','બંધ કરો') }}</button>{% endif %}
+  </form></div></div>
+</section>
+{% endblock %}

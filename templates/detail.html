@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% set is_college = kind == 'college' %}
+{% set is_mkbu = is_college and 'Bhavnagar University' in item['name'] %}
+{% block title %}{{ item['name'] }} | Student Help Hub{% endblock %}
+{% block content %}
+<section class="detail-hero {{ 'college-hero' if is_college else 'hostel-hero' }}">
+  {% if is_mkbu %}<img class="detail-hero-photo" src="{{ url_for('static',filename='images/mkbu-campus-aerial.jpg') }}" alt="MKBU campus in Bhavnagar" onerror="this.src='{{ url_for('static',filename='images/mkbu-campus.jpg') }}'">{% endif %}
+  <div class="wrap detail-hero-inner">
+    <div class="breadcrumbs"><a href="{{ url_for('home') }}">Home</a><span>/</span><a href="{{ url_for('colleges' if is_college else 'hostels') }}">{{ 'Colleges' if is_college else 'Hostels / PGs' }}</a><span>/</span><span>{{ item['name'] }}</span></div>
+    <span class="eyebrow">{{ item['type'] if is_college else 'STUDENT ACCOMMODATION' }}</span>
+    <h1>{{ item['name'] }}</h1>
+    <p class="detail-hero-location"><span aria-hidden="true">⌖</span> {{ item['address'] or item['area'] or 'Bhavnagar' }}</p>
+    <div class="detail-hero-tags"><span>{{ item['area'] or 'Bhavnagar area' }}</span><span>{{ 'Official details and courses' if is_college else item['suitability'] or 'Student accommodation' }}</span><span>{{ 'Details need direct confirmation' if not item['verified_at'] else 'Help Hub checked' }}</span></div>
+  </div>
+</section>
+
+<section class="wrap section detail-layout">
+  <article class="detail-main">
+    {% if item['image_url'] %}<figure class="detail-card hostel-photo"><div class="hostel-photo-grid">{% for photo in item['image_url'].splitlines() if photo.strip() %}<img src="{{ photo }}" alt="{{ item['name'] }} — {{ 'campus' if is_college else 'hostel' }} photo {{ loop.index }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">{% endfor %}</div><figcaption>{{ 'Campus images' if is_college else 'Hostel photos' }} published on <a href="{{ item['image_source'] or item['source'] }}" target="_blank" rel="noopener">the institution’s official website ↗</a>. If an image does not load, use the source link.</figcaption></figure>{% endif %}
+    <div class="detail-card detail-overview">
+      <div class="detail-card-heading"><div><span class="eyebrow">QUICK GUIDE</span><h2>{{ 'About this college' if is_college else 'Hostel details' }}</h2></div><span class="detail-heading-icon" aria-hidden="true">{{ '🏛️' if is_college else '🛏️' }}</span></div>
+      {% if is_college %}<p class="detail-description">{{ item['description'] or 'This college is in the Bhavnagar area. Check its official website for the latest course and admission information.' }}</p>{% else %}<p class="detail-description">{{ item['notes'] or 'Contact the hostel or its institution to confirm current rooms, charges and admission rules.' }}</p>{% endif %}
+      <dl class="facts detail-facts">
+        <div><dt>{{ 'College type' if is_college else 'For' }}</dt><dd>{{ item['type'] if is_college else item['suitability'] or 'Not provided' }}</dd></div>
+        <div><dt>Area</dt><dd>{{ item['area'] or 'Bhavnagar' }}</dd></div>
+        <div><dt>Address</dt><dd>{{ item['address'] or 'Not provided' }}</dd></div>
+        {% if is_college %}<div><dt>Phone</dt><dd>{{ item['phone'] or 'Not provided' }}</dd></div>
+        {% else %}<div><dt>Availability</dt><dd>{{ item['availability'] or 'Not confirmed' }}</dd></div><div><dt>Monthly rent</dt><dd>{{ item['rent'] or 'Not provided' }}</dd></div><div><dt>Deposit</dt><dd>{{ item['deposit'] or 'Not provided' }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    {% if not is_college %}{% set map_query = item['address'] or item['area'] or 'Bhavnagar' %}<section class="detail-card hostel-map-card"><div class="detail-card-heading"><div><span class="eyebrow">LOCATION</span><h2>View hostel location</h2></div><span class="detail-heading-icon" aria-hidden="true">🗺️</span></div><p>Map search based on the address listed above. Some hostel listings use a campus or area address, so confirm the exact entrance and pin with the hostel before travelling.</p><div class="hostel-map"><iframe title="Map search for {{ item['name'] }}" src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><p class="small muted"><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}" target="_blank" rel="noopener">Open hostel address in Google Maps ↗</a></p></section>{% endif %}
+
+    {% if is_college %}
+    <div class="detail-card">
+      <div class="detail-card-heading"><div><span class="eyebrow">STUDY OPTIONS</span><h2>Courses and entry details</h2></div><span class="detail-heading-icon" aria-hidden="true">📚</span></div>
+      {% if courses %}<div class="course-list">{% for course in courses %}<article class="course-row detail-course"><div class="course-title"><span class="course-symbol" aria-hidden="true">↗</span><strong>{{ course['name'] }}</strong></div><div class="course-facts"><p><b>Who can apply</b><span>{{ course['eligibility'] or 'Check the official course page for current entry requirements.' }}</span></p><p><b>Duration</b><span>{{ course['duration'] or 'Check the current course page' }}</span></p><p><b>Published intake</b><span>{{ course['intake'] or 'Not published in the source we checked' }}</span></p><p><b>Fees</b><span>{{ course['fee'] or 'Not provided' }}{% if course['fee_period'] and course['fee_period'] != 'Not provided' %} · {{ course['fee_period'] }}{% endif %}</span></p><p><b>Academic year</b><span>{{ course['academic_year'] or 'Check the current admission year' }}</span></p></div>{% if course['course_source'] %}<a class="text-link" href="{{ course['course_source'] }}" target="_blank" rel="noopener">Official course details ↗</a>{% endif %}</article>{% endfor %}</div>
+      <p class="detail-hint">Fees, course availability and seat counts can change. Published fees shown here are for the named academic year and may not include every charge. Confirm final details with the college and current admission portal.</p>
+      {% else %}<p>No course list is published in this Help Hub listing yet. Open the college website for its latest programme list.</p>{% endif %}
+    </div>
+    {% else %}
+    <div class="detail-card">
+      <div class="detail-card-heading"><div><span class="eyebrow">ROOM AND DAILY LIFE</span><h2>What to check before booking</h2></div><span class="detail-heading-icon" aria-hidden="true">✨</span></div>
+      <dl class="facts detail-facts hostel-facts"><div><dt>Room arrangement</dt><dd>{{ item['rooms'] or 'Not provided — ask about room sharing and furniture.' }}</dd></div><div><dt>Food / mess</dt><dd>{{ item['food'] or 'Not provided — ask whether meals are available and how they are charged.' }}</dd></div><div><dt>Laundry</dt><dd>{{ item['laundry'] or 'Not provided — ask about laundry and washing areas.' }}</dd></div><div><dt>Who can apply</dt><dd>{{ item['suitability'] or 'Not provided — confirm the admission rules with the hostel.' }}</dd></div><div><dt>Rent and deposit</dt><dd>{{ item['rent'] or 'Not provided' }} / {{ item['deposit'] or 'Not provided' }}</dd></div><div><dt>Vacancy status</dt><dd>{{ item['availability'] or 'Not confirmed' }}</dd></div></dl>
+      <div class="detail-checklist"><strong>Ask these questions</strong><ul><li>Are applications open and what documents are needed?</li><li>What is the total charge, including meals and deposit?</li><li>What are the room rules, visiting hours and safety arrangements?</li></ul></div>
+    </div>
+    {% if item['facilities'] or item['admission'] or item['rules'] %}<div class="detail-card hostel-subdetails"><div class="detail-card-heading"><div><span class="eyebrow">PRACTICAL DETAILS</span><h2>Facilities, applying and rules</h2></div><span class="detail-heading-icon" aria-hidden="true">🏠</span></div><div class="hostel-detail-groups">
+      {% if item['facilities'] %}<section><h3>Facilities</h3><ul>{% for detail in item['facilities'].splitlines() if detail.strip() %}<li>{{ detail }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if item['admission'] %}<section><h3>Admission and fees</h3><ul>{% for detail in item['admission'].splitlines() if detail.strip() %}<li>{{ detail }}</li>{% endfor %}</ul></section>{% endif %}
+      {% if item['rules'] %}<section><h3>Eligibility and rules</h3><ul>{% for detail in item['rules'].splitlines() if detail.strip() %}<li>{{ detail }}</li>{% endfor %}</ul></section>{% endif %}
+    </div></div>{% endif %}
+    {% endif %}
+
+    <div class="detail-card detail-source-card"><div class="detail-card-heading"><div><span class="eyebrow">CHECK THE LATEST</span><h2>Official information</h2></div><span class="detail-heading-icon" aria-hidden="true">🔎</span></div><p>For updated admissions, fees, hostel spaces and rules, check directly with the institution. Some details are not published online.</p><div class="detail-source-links"><a class="btn primary" href="{{ item['website'] or item['source'] or '#' }}" target="_blank" rel="noopener">{{ 'Open college website' if is_college else 'Open institution / source page' }} ↗</a>{% if item['source'] and item['website'] and item['source'] != item['website'] %}<a class="text-link" href="{{ item['source'] }}" target="_blank" rel="noopener">View source used for this listing ↗</a>{% endif %}</div><div class="trust-box detail-trust"><strong>About this listing</strong><p>{{ 'Checked by the Help Hub on ' + item['verified_at'] if item['verified_at'] else 'Not independently checked by the Help Hub yet.' }}</p><p>Last updated: {{ item['updated_at'] or 'Not provided' }}</p><p>“Not provided” means we could not confirm that detail from the listed source.</p></div></div>
+
+    {% if reviews %}<div class="detail-card review-list"><h2>Student reviews</h2><p class="small muted">Reviews shown here were approved by a moderator.</p>{% for review_item in reviews %}<article class="review-item"><strong>{{ review_item['rating'] }}/5</strong><time>{{ review_item['created_at'][:10] }}</time><p>{{ review_item['body'] }}</p></article>{% endfor %}</div>{% endif %}
+  </article>
+  <aside class="contact-card detail-contact"><span class="eyebrow">YOUR NEXT STEP</span><h2>Get the latest answer</h2><p>Confirm current admissions, total costs, requirements and availability before making plans.</p>{% if item['phone'] and item['phone'] != 'Not provided' %}<a class="btn primary full" href="tel:{{ item['phone'] }}">Call {{ item['phone'] }}</a>{% endif %}<a class="btn outline full" href="{{ item['website'] or item['source'] or '#' }}" target="_blank" rel="noopener">Visit official website ↗</a><a class="btn whatsapp full" href="{{ wa_link('Hello, I have a question about ' + item['name'] + '.') }}" target="_blank" rel="noopener">Ask on WhatsApp ↗</a><form method="post" action="{{ url_for('favourite',kind=kind,item_id=item['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn outline full">♡ Save to favourites</button></form>{% if session.get('user_id') %}<a class="text-link" href="{{ url_for('review',kind=kind,item_id=item['id']) }}">Write a review</a>{% endif %}<a class="text-link" href="{{ url_for('report',kind='correction',name=item['name']) }}">Suggest a correction for this listing</a><p class="small muted">WhatsApp opens a message for you to review. It is never sent automatically.</p></aside>
+</section>
+{% endblock %}
